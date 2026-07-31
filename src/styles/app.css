@@ -1,0 +1,612 @@
+/*
+ * DjangoSimCity panel and overlay styles.
+ *
+ * Extracted from index.html, which was 582 lines of which 571 were this. The
+ * body is a single script tag: every DOM node is built in main.ts, so all of
+ * the chrome is described here.
+ *
+ * Linked from the document head rather than imported from main.ts so the rules
+ * land before the first paint, exactly as they did when inlined.
+ */
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #0b0f0d;
+  color: #e6efea;
+  font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+canvas {
+  display: block;
+}
+
+/* Names on the buildings. */
+.label {
+  color: #cfe9dd;
+  text-shadow: 0 1px 3px #000, 0 0 8px #000;
+  white-space: nowrap;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+.label--arch {
+  color: #c4b5fd;
+  font-size: 11px;
+}
+.label--district {
+  color: #8fd8bb;
+  font-weight: 600;
+}
+
+/* Transport and inspector. */
+/* Query anatomy: the 2D instrument for what geometry cannot state. */
+.anatomy {
+  z-index: 10;
+  position: absolute;
+  left: 412px;
+  bottom: 16px;
+  width: 420px;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 14px 16px;
+  border: 1px solid #4a3a12;
+  border-radius: 8px;
+  background: rgba(14, 11, 4, 0.94);
+  backdrop-filter: blur(6px);
+}
+.anatomy__heading {
+  margin: 0 0 10px;
+  color: #fbbf24;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+.anatomy__section + .anatomy__section {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #2e2610;
+}
+.anatomy__title {
+  margin: 0;
+  color: #fbbf24;
+  font-size: 12px;
+}
+.anatomy__caption {
+  margin: 3px 0 6px;
+  color: #9a8f74;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.anatomy__rows {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 10px;
+  margin: 0;
+  font-size: 12px;
+}
+.anatomy__label {
+  color: #8a9a92;
+  white-space: nowrap;
+}
+.anatomy__value {
+  margin: 0;
+  color: #f0e6cf;
+  overflow-wrap: anywhere;
+}
+/*
+ * The two lanes must not read as one. Amber means SQL, so only the
+ * statement gets it — a parameter is not SQL, and painting it any
+ * other semantic colour would be borrowing a meaning it does not have.
+ * The values stay neutral and are separated by their %s marker instead.
+ */
+.anatomy__section--sql .anatomy__rows > dt:first-of-type + dd {
+  color: #fbbf24;
+}
+.anatomy__section--sql .anatomy__label {
+  color: #b6a271;
+}
+
+.panel {
+  z-index: 10;
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  width: 380px;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 14px 16px;
+  border: 1px solid #1d3a2e;
+  border-radius: 8px;
+  background: rgba(6, 14, 11, 0.92);
+  backdrop-filter: blur(6px);
+}
+.panel__title {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+.panel__method {
+  color: #7dd3fc;
+  font-weight: 700;
+}
+.panel__path {
+  color: #8fd8bb;
+}
+
+.transport {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.btn {
+  min-width: 30px;
+  padding: 4px 8px;
+  border: 1px solid #2a5344;
+  border-radius: 5px;
+  background: #0e2019;
+  color: #cfe9dd;
+  font: inherit;
+  cursor: pointer;
+}
+.btn:hover {
+  border-color: #44b78b;
+}
+.scrubber {
+  flex: 1;
+  accent-color: #44b78b;
+}
+
+.counter {
+  margin: 10px 0 2px;
+  color: #6d8a7d;
+  font-size: 12px;
+}
+.stage__symbol {
+  color: #44b78b;
+  font-size: 15px;
+  font-weight: 700;
+  word-break: break-word;
+}
+.stage__meta {
+  color: #9fb8ad;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.stage__meta[data-direction='outbound'] {
+  color: #a5f3b0;
+}
+.stage__meta[data-acts='false'] {
+  color: #64748b;
+}
+
+.stage__detail {
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 3px 10px;
+}
+.stage__key {
+  color: #6d8a7d;
+  font-size: 12px;
+}
+.stage__value {
+  margin: 0;
+  color: #dbeee5;
+  font-size: 12px;
+  word-break: break-word;
+}
+
+/* Inspector — what a building is. */
+.inspector {
+  z-index: 10;
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 360px;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 14px 16px;
+  border: 1px solid #1d3a2e;
+  border-radius: 8px;
+  background: rgba(6, 14, 11, 0.94);
+  backdrop-filter: blur(6px);
+}
+.inspector[hidden] {
+  display: none;
+}
+.inspector__close {
+  float: right;
+  border: 0;
+  background: none;
+  color: #6d8a7d;
+  font-size: 18px;
+  cursor: pointer;
+}
+.inspector__name {
+  margin: 0;
+  color: #44b78b;
+  font-size: 16px;
+}
+.inspector__spec {
+  color: #6d8a7d;
+  font-size: 11px;
+  margin-bottom: 8px;
+}
+.inspector__summary {
+  margin: 0 0 10px;
+  color: #dbeee5;
+  font-size: 12.5px;
+}
+.inspector__label {
+  color: #6d8a7d;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-top: 8px;
+}
+.inspector__symbols {
+  margin: 4px 0 0;
+  padding-left: 16px;
+  color: #a78bfa;
+  font-size: 12px;
+}
+.inspector__module {
+  color: #fbbf24;
+  font-size: 12px;
+}
+.inspector__caveat {
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid #1d3b31;
+  color: #93a8a0;
+  font-size: 11.5px;
+  font-style: italic;
+}
+.inspector__refs {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+.inspector__ref + .inspector__ref {
+  margin-top: 3px;
+}
+.inspector__ref-link {
+  color: #44b78b;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(68, 183, 139, 0.35);
+}
+.inspector__ref-link:hover,
+.inspector__ref-link:focus-visible {
+  color: #7ee2b8;
+  border-bottom-color: #7ee2b8;
+}
+
+/* Command palette. */
+.palette {
+  z-index: 10;
+  position: absolute;
+  top: 12vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, 90vw);
+  border: 1px solid #2a5344;
+  border-radius: 10px;
+  background: rgba(6, 14, 11, 0.97);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+.palette[hidden] {
+  display: none;
+}
+.palette__input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 0;
+  border-bottom: 1px solid #1d3a2e;
+  background: transparent;
+  color: #e6efea;
+  font: inherit;
+  outline: none;
+}
+.palette__results {
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  max-height: 44vh;
+  overflow-y: auto;
+}
+.palette__result {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.palette__result.is-highlighted {
+  background: #12332a;
+}
+.palette__name {
+  color: #8fd8bb;
+}
+.palette__hint {
+  color: #6d8a7d;
+  font-size: 12px;
+}
+
+/* The trace, as text: always present for screen readers, shown when
+   there is no WebGL to draw the city with. */
+.transcript {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.transcript--visible {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 24px;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+  max-width: 760px;
+}
+.no-webgl,
+.no-webgl body {
+  overflow: auto;
+}
+.transcript__notice {
+  padding: 12px 14px;
+  border: 1px solid #7c2d2d;
+  border-radius: 6px;
+  background: #1b0f0f;
+  color: #fca5a5;
+}
+.transcript__heading {
+  color: #44b78b;
+  font-size: 16px;
+}
+.transcript__list {
+  padding-left: 20px;
+}
+.transcript__stage {
+  margin-bottom: 12px;
+}
+.transcript__stage[aria-current='step'] {
+  outline: 2px solid #44b78b;
+  outline-offset: 6px;
+}
+.transcript__symbol {
+  color: #8fd8bb;
+}
+.transcript__where {
+  color: #6d8a7d;
+  font-size: 12px;
+}
+.transcript__detail {
+  margin: 4px 0 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 10px;
+}
+.transcript__key {
+  color: #6d8a7d;
+  font-size: 11px;
+}
+.transcript__value {
+  margin: 0;
+  color: #cfe9dd;
+  font-size: 12px;
+}
+
+/* Visible focus, everywhere. Keyboard users need to know where they are. */
+:focus-visible {
+  outline: 2px solid #44b78b;
+  outline-offset: 2px;
+}
+
+/* Day mode. */
+:root[data-theme='day'] body {
+  background: #eef2f0;
+  color: #16241d;
+}
+:root[data-theme='day'] .panel,
+:root[data-theme='day'] .inspector,
+:root[data-theme='day'] .palette,
+:root[data-theme='day'] .tour,
+:root[data-theme='day'] .truth {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: #c3d5cc;
+}
+:root[data-theme='day'] .btn {
+  background: #ffffff;
+  border-color: #a9c3b8;
+  color: #16241d;
+}
+:root[data-theme='day'] .label {
+  color: #16241d;
+  text-shadow: 0 1px 2px #fff, 0 0 6px #fff;
+}
+:root[data-theme='day'] .label--arch {
+  color: #5b21b6;
+}
+:root[data-theme='day'] .label--district {
+  color: #0c4b33;
+}
+:root[data-theme='day'] .stage__symbol,
+:root[data-theme='day'] .inspector__name,
+:root[data-theme='day'] .tour__title,
+:root[data-theme='day'] .truth__title {
+  color: #0c6b4a;
+}
+:root[data-theme='day'] .stage__value,
+:root[data-theme='day'] .inspector__summary,
+:root[data-theme='day'] .tour__narration,
+:root[data-theme='day'] .truth__value {
+  color: #16241d;
+}
+
+/* Reduced motion: no transitions anywhere. */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Ground truth. */
+.truth {
+  z-index: 10;
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: 320px;
+  padding: 12px 14px;
+  border: 1px solid #1d3a2e;
+  border-radius: 8px;
+  background: rgba(6, 14, 11, 0.92);
+}
+.truth__title {
+  color: #44b78b;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.truth__blurb {
+  margin: 0 0 10px;
+  color: #9fb8ad;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.truth__status {
+  margin-top: 10px;
+  font-size: 12px;
+  color: #9fb8ad;
+  white-space: pre-wrap;
+}
+.truth__status[data-state='match'] {
+  color: #a5f3b0;
+}
+.truth__status[data-state='differs'] {
+  color: #fbbf24;
+}
+.truth__status[data-state='error'] {
+  color: #ef4444;
+}
+.truth__results {
+  margin: 8px 0 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 10px;
+}
+.truth__key {
+  color: #6d8a7d;
+  font-size: 11px;
+}
+.truth__value {
+  margin: 0;
+  color: #dbeee5;
+  font-size: 11px;
+  white-space: pre-wrap;
+}
+
+/* Guided tour. */
+.tour {
+  z-index: 11;
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  width: min(720px, 92vw);
+  padding: 16px 20px;
+  border: 1px solid #2a5344;
+  border-radius: 10px;
+  background: rgba(6, 14, 11, 0.96);
+  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.6);
+}
+.tour[hidden] {
+  display: none;
+}
+.tour__counter {
+  color: #6d8a7d;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.tour__title {
+  margin: 2px 0 6px;
+  color: #44b78b;
+  font-size: 18px;
+}
+.tour__narration {
+  margin: 0 0 12px;
+  color: #dbeee5;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.tour__controls {
+  display: flex;
+  gap: 8px;
+}
+
+/* Camera modes. */
+.modebar {
+  z-index: 10;
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.btn.is-active {
+  border-color: #44b78b;
+  background: #12332a;
+  color: #8fd8bb;
+}
+/*
+ * The camera modes, set apart from the theme toggle by a rule rather than a gap.
+ * Where you stand and how the city is lit are different kinds of choice, and an
+ * undifferentiated row reads as one set of four options.
+ */
+.modebar__group {
+  display: flex;
+  gap: 6px;
+  margin-left: 4px;
+  padding-left: 12px;
+  border-left: 1px solid #24483a;
+}
+
+/* Square, so an icon-only button does not read as a truncated text one. */
+.modebar__theme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+.modebar__theme svg {
+  width: 17px;
+  height: 17px;
+  /* Inherits the button's colour, including on hover and focus. */
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.modebar__hint {
+  margin-left: 8px;
+  color: #55705f;
+  font-size: 11px;
+}

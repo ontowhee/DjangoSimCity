@@ -1,0 +1,18 @@
+<!doctype html>
+<!--
+  data-theme matches DEFAULT_THEME in src/core/theme.ts. The stylesheet's base is
+  the night chrome with day as an override, so without this the panels paint dark
+  for one frame before the first script runs — and if WebGL fails and the
+  transcript fallback is all a reader gets, nothing else would ever set it.
+-->
+<html lang="en" data-theme="day">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DjangoSimCity — How Django works, in 3D</title>
+    <link rel="stylesheet" href="/src/styles/app.css" />
+  </head>
+  <body>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

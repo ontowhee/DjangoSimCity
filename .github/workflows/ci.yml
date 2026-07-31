@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      # A red test fails the build. See CLAUDE.md — red/green TDD is mandatory.
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run build
+
+      # Visual verification. One browser at a time, enforced by the shoot lock.
+      - run: npx playwright install --with-deps chromium
+      - run: npm run shoot
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: city-screenshot
+          path: shots/
+          if-no-files-found: warn
